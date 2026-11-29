@@ -19,12 +19,20 @@ jobs:
     name: Validate PR title
     runs-on: ${{ fromJSON(vars.RUNS_ON) }}
     steps:
+      - name: Doppler Secrets Fetch
+        uses: dopplerhq/secrets-fetch-action@v1.3.0
+        id: secrets
+        with:
+          doppler-token: ${{ secrets.DOPPLER_TOKEN }}
+          doppler-project: github-secrets
+          doppler-config: prd
+
       - name: Generate GitHub App Token
         id: app-token
         uses: actions/create-github-app-token@v1
         with:
-          app-id: ${{ secrets.GIT_APP_ID }}
-          private-key: ${{ secrets.GIT_APP_PRIVATE_KEY }}
+          app-id: ${{ steps.secrets.outputs.GIT_APP_ID }}
+          private-key: ${{ steps.secrets.outputs.GIT_APP_PRIVATE_KEY }}
           owner: SallaApp
 
       # skip on new commits and on body-only edits
