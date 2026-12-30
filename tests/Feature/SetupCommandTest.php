@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Console\Commands\Setup;
 use Dotenv\Dotenv;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -28,6 +29,36 @@ class SetupCommandTest extends TestCase
         File::deleteDirectory($this->directory);
 
         parent::tearDown();
+    }
+
+    /** SAL-12491: the answers given to `php artisan setup` end up in .env. */
+    public function test_the_command_saves_the_answers_for_mysql(): void
+    {
+        // Only the saved settings are under test, so no database is migrated.
+        Artisan::command('migrate', fn () => 0);
+
+        $this->artisan('setup')
+            ->expectsQuestion('APP Client ID', 'client-id')
+            ->expectsQuestion('APP Client Secret', 'client-secret')
+            ->expectsQuestion('Authorization Mode', 'custom')
+            ->expectsQuestion('APP Webhook Secret', 'webhook-secret')
+            ->expectsQuestion('Database Connection', 'mysql')
+            ->expectsQuestion('Database Name', 'my_app')
+            ->expectsQuestion('Database UserName', 'app_user')
+            ->expectsQuestion('Database Password', 'pa$1 ss#1')
+            ->expectsOutputToContain('You are ready')
+            ->assertSuccessful();
+
+        $saved = Dotenv::parse(file_get_contents($this->directory.'/.env'));
+
+        $this->assertSame('client-id', $saved['SALLA_OAUTH_CLIENT_ID']);
+        $this->assertSame('client-secret', $saved['SALLA_OAUTH_CLIENT_SECRET']);
+        $this->assertSame('custom', $saved['SALLA_AUTHORIZATION_MODE']);
+        $this->assertSame('webhook-secret', $saved['SALLA_WEBHOOK_SECRET']);
+        $this->assertSame('mysql', $saved['DB_CONNECTION']);
+        $this->assertSame('my_app', $saved['DB_DATABASE']);
+        $this->assertSame('app_user', $saved['DB_USERNAME']);
+        $this->assertSame('pa$1 ss#1', $saved['DB_PASSWORD']);
     }
 
     /** SAL-12491: setup saves every value so that it is read back exactly as typed. */
