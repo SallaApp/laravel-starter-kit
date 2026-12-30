@@ -1,58 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
+  <h1>Salla Apps Starter Kit</h1>
+  <p>An awesome starter template to create your Salla Apps today!</p>
+</div>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Overview
 
-## About Laravel
+This is a Laravel 13 starter app with the authorization and webhooks you need to build an app on the [Salla APIs](https://docs.salla.dev/).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prerequisites
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.3 or higher and [Composer](https://getcomposer.org/)
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+
+- An app in the [Salla Partners Portal](https://salla.partners/), to get your client ID, client secret and webhook secret
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/SallaApp/laravel-starter-kit.git
+cd laravel-starter-kit
+composer install
+npm install
+cp .env.example .env
+touch database/database.sqlite
+php artisan setup
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+`php artisan setup` asks for your Salla app credentials, saves them in `.env` and creates the database tables.
+
+SQLite is the default database. To use MySQL, uncomment and fill in the `DB_*` lines in `.env` before running the setup.
+
+## Authorization Modes
+
+Choose the mode during the setup. It must match the mode of your app in the Salla Partners Portal.
+
+- **Easy mode (default):** Salla sends the access token to your `/webhook` URL. See [`StoreAuthorize.php`](app/Actions/App/StoreAuthorize.php).
+- **Custom mode:** the merchant is redirected to your `/oauth/callback` URL, where your app requests the access token. See [`OAuthController.php`](app/Http/Controllers/OAuthController.php).
+
+## Calling the Salla API
+
+```php
+$salla = app('salla.auth')->forUser($user);
+
+$products = $salla->request('GET', 'https://api.salla.dev/admin/v2/products')['data'];
+```
+
+Expired access tokens are refreshed automatically.
+
+## Webhooks
+
+Each webhook event runs a class in [`app/Actions`](app/Actions). For example, `order.created` runs [`Order/Created.php`](app/Actions/Order/Created.php). Add your code to its `handle()` method.
+
+To handle a new event:
+
+```bash
+php artisan make:webhook.event <event.name>
+```
+
+## Known Limitations
+
+- The kit has no login page and no dashboard view yet, so you need to add them to use `/dashboard` and custom mode.
+
+## Support
+
+Report bugs in the [issue tracker](https://github.com/SallaApp/laravel-starter-kit/issues) or join [Salla Developers](https://t.me/salladev) on Telegram.
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Fork the project, create a branch, commit your changes and open a pull request.
 
-## Code of Conduct
+## Security
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Please report security issues to security@salla.sa instead of the issue tracker.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The MIT License (MIT).
