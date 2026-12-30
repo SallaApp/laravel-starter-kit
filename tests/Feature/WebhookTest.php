@@ -18,6 +18,7 @@ class WebhookTest extends TestCase
             ->assertSee('OK');
     }
 
+    /** SAL-12491: a webhook without the right secret is refused, also when no secret is set. */
     #[DataProvider('rejectedCalls')]
     public function test_it_rejects_a_call_without_the_right_secret(?string $secret, array $headers): void
     {

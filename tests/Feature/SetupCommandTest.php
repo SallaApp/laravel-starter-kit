@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Console\Commands\Setup;
 use Dotenv\Dotenv;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -24,12 +25,12 @@ class SetupCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        unlink($this->directory.'/.env');
-        rmdir($this->directory);
+        File::deleteDirectory($this->directory);
 
         parent::tearDown();
     }
 
+    /** SAL-12491: setup saves every value so that it is read back exactly as typed. */
     #[DataProvider('values')]
     public function test_it_saves_the_value_as_typed(string $key, string $value): void
     {
