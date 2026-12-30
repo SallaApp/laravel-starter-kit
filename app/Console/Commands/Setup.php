@@ -89,9 +89,15 @@ class Setup extends Command
      */
     protected function writeNewEnvironmentFileWith($value, string $key = 'APP_KEY')
     {
-        file_put_contents($this->laravel->environmentFilePath(), preg_replace(
+        // Quote values that .env would misread, such as a password with a space, # or $.
+        if (! preg_match('/^[\w.:\/-]*$/', $value)) {
+            $value = '"'.addcslashes($value, '"\\$').'"';
+        }
+
+        // A callback, because preg_replace() would read "$1" inside the value as a group.
+        file_put_contents($this->laravel->environmentFilePath(), preg_replace_callback(
             $this->keyReplacementPattern($key),
-            $key.'='.$value,
+            fn () => $key.'='.$value,
             file_get_contents($this->laravel->environmentFilePath())
         ));
     }
@@ -103,6 +109,7 @@ class Setup extends Command
      */
     protected function keyReplacementPattern(string $key = 'APP_KEY')
     {
-        return "/^{$key}=(.*)/m";
+        // The database settings are commented out in .env.example, so match those lines too.
+        return "/^(?:#\s*)?{$key}=(.*)/m";
     }
 }
