@@ -1,0 +1,56 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    name: PHPUnit
+    # RUNS_ON is not set on every public repo, so fall back to the GitHub runner.
+    runs-on: ${{ fromJson(vars.RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+        env:
+          # Only raises the GitHub download limit for Composer packages.
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Install packages
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Run the tests
+        run: php artisan test
+
+  # The organization requires a check with exactly this name before a merge.
+  testing-ready:
+    name: Testing Ready
+    needs: phpunit
+    # Always run: GitHub counts a skipped check as passed, so a failed test must fail this job.
+    if: always()
+    runs-on: ${{ fromJson(vars.RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the tests to have passed
+        env:
+          RESULT: ${{ needs.phpunit.result }}
+        run: |
+          echo "PHPUnit: $RESULT"
+          [ "$RESULT" = success ]
