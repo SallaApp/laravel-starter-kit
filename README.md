@@ -55,7 +55,7 @@ Each webhook event runs a class in [`app/Actions`](app/Actions). For example, `o
 To handle a new event:
 
 ```bash
-php artisan make:webhook.event <event.name>
+php artisan make:webhook.event invoice.created
 ```
 
 ## Known Limitations
