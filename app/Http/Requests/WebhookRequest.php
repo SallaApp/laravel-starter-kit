@@ -8,7 +8,10 @@ class WebhookRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->header('Authorization') === config('services.salla.webhook_secret');
+        $secret = (string) config('services.salla.webhook_secret');
+
+        // Fail closed: when no secret is set, a missing or empty header must not match it.
+        return $secret !== '' && hash_equals($secret, (string) $this->header('Authorization'));
     }
 
     public function rules(): array
