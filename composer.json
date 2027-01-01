@@ -7,23 +7,23 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "guzzlehttp/guzzle": "^7.0",
-        "inertiajs/inertia-laravel": "^2.0",
-        "laravel/framework": "^13.8",
-        "laravel/tinker": "^3.0",
-        "lorisleiva/laravel-actions": "^2.1",
-        "salla/ouath2-merchant": "^1.0",
-        "tightenco/ziggy": "^2.0"
+        "guzzlehttp/guzzle": "^7.11.0",
+        "inertiajs/inertia-laravel": "^2.0.28",
+        "laravel/framework": "^13.50.0",
+        "laravel/tinker": "^3.2.0",
+        "lorisleiva/laravel-actions": "^2.13.0",
+        "salla/ouath2-merchant": "^3.0",
+        "tightenco/ziggy": "^2.7.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
-        "laravel/breeze": "^2.0",
-        "laravel/pail": "^1.2.5",
-        "laravel/pao": "^1.0.6",
-        "laravel/pint": "^1.27",
-        "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "laravel/breeze": "^2.4.3",
+        "laravel/pail": "^1.3.0",
+        "laravel/pao": "^1.1.7",
+        "laravel/pint": "^1.33.0",
+        "mockery/mockery": "^1.6.15",
+        "nunomaduro/collision": "^8.10.0",
+        "phpunit/phpunit": "^12.5.52"
     },
     "autoload": {
         "psr-4": {
